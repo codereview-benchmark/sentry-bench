@@ -38,6 +38,22 @@ class RepositoryProjectPathConfig(DefaultFieldsModelExisting):
         app_label = "sentry"
         db_table = "sentry_repositoryprojectpathconfig"
         unique_together = (("project", "stack_root", "source_root"),)
+        indexes = (
+            # Supports filtering by (organization_id, repository_id) used in
+            # multiple Seer / fetch-issues call sites.
+            models.Index(
+                fields=["organization_id", "repository_id"],
+                name="sentry_repoprojpath_org_repo_idx",
+            ),
+            # Supports filtering by (organization_id, integration_id) used in
+            # update_code_owners_schema. integration_id is deliberately not
+            # indexed on its own (per-org scoping), so a composite covers the
+            # query without adding a standalone integration_id index.
+            models.Index(
+                fields=["organization_id", "integration_id"],
+                name="sentry_repoprojpath_org_integ_idx",
+            ),
+        )
 
     def __repr__(self) -> str:
         return (
